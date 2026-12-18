@@ -55,7 +55,7 @@ section,footer{position:relative;padding:8vw 10vw;text-align:center}
 .holder.is-dragging{cursor:grabbing}
 .badge{position:relative;background:linear-gradient(130deg,#fff9,#eee 53%,#fffc);border:1vw solid #ffffff52;border-top-width:3vw;border-radius:1vw;box-shadow:var(--badge-sx,.4vw) .8vw 1vw #493a331a;aspect-ratio:1.37;text-align:left;font:.96vw/1.5 pixel;padding:1.4vw}
 .badge:after{content:"";position:absolute;right:2%;top:9%;height:82%;width:8%;background:repeating-linear-gradient(#111 0 1px,transparent 1px 3px,#111 3px 6px,transparent 6px 8px)}
-.badge img{width:33%;display:block;pointer-events:none}
+.badge img{width:33%;aspect-ratio:1122/1402;object-fit:cover;object-position:50% 25%;display:block;pointer-events:none}
 .badge strong,.badge big{position:absolute;right:15%;top:10%;font-size:1.65vw;text-align:right}
 .badge big{top:55%;font-size:2.5vw}
 .clip{position:absolute;width:12%;height:62%;left:44%;bottom:100%;background:radial-gradient(circle at 50% 70%,#aaa 7%,#695338 10%,transparent 13%),radial-gradient(circle at 50% 16%,white 4%,#82745e 7%,transparent 10%),linear-gradient(90deg,#999,#f9efcf,#acc9bf,#ddd);border-radius:.5vw;transform:rotate(6deg);box-shadow:.3vw .4vw .5vw #0003}
