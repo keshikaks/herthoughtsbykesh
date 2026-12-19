@@ -199,13 +199,18 @@ if($('#picks')){
  $('nav a').setAttribute('aria-current','page');
  covers($('#picks'),essays.filter(e=>e.featuredRank).sort((a,b)=>a.featuredRank-b.featuredRank).slice(0,5));
 }
-const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches && window.gsap && window.ScrollTrigger;
+const navHeader=$('header');
 let smooth;
+const syncNavShadow=()=>navHeader?.classList.toggle('is-scrolled',(smooth?smooth.scroll:scrollY)>8);
+addEventListener('scroll',syncNavShadow,{passive:true});
+syncNavShadow();
+
+const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches && window.gsap && window.ScrollTrigger;
 if(motion){
  gsap.registerPlugin(ScrollTrigger);
  if(window.Lenis){
-  smooth=new Lenis({lerp:.11,anchors:true});
-  smooth.on('scroll',ScrollTrigger.update);
+  smooth=new Lenis({lerp:.11,anchors:{offset:-(navHeader?.offsetHeight||78)}});
+  smooth.on('scroll',()=>{ScrollTrigger.update();syncNavShadow()});
   gsap.ticker.add(time=>smooth.raf(time*1000));
  }
 }
