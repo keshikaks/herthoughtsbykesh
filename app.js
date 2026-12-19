@@ -201,15 +201,39 @@ if($('#picks')){
 }
 const navHeader=$('header');
 let smooth;
+const isHome=Boolean($('#picks'));
+const normPath=p=>p.replace(/\/index\.html$/,'/');
 const syncNavShadow=()=>navHeader?.classList.toggle('is-scrolled',(smooth?smooth.scroll:scrollY)>8);
 addEventListener('scroll',syncNavShadow,{passive:true});
 syncNavShadow();
+
+let pendingSection='';
+if(location.protocol!=='file:'){
+ pendingSection=location.hash;
+ try{pendingSection=pendingSection||sessionStorage.getItem('kesh_scroll_target')||'';sessionStorage.removeItem('kesh_scroll_target')}catch{}
+ if(isHome&&(location.pathname.endsWith('/index.html')||location.hash)){
+  history.replaceState(null,'',normPath(location.pathname)+location.search);
+ }
+}
+
+function scrollToTarget(target){
+ if(target===0||target==='#top'){
+  if(smooth)smooth.scrollTo(0);
+  else window.scrollTo({top:0,behavior:'auto'});
+  return;
+ }
+ const node=typeof target==='string'?document.querySelector(target):target;
+ if(!node)return;
+ const offset=-(navHeader?.offsetHeight||78);
+ if(smooth)smooth.scrollTo(node,{offset});
+ else window.scrollTo({top:node.getBoundingClientRect().top+scrollY+offset,behavior:'auto'});
+}
 
 const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches && window.gsap && window.ScrollTrigger;
 if(motion){
  gsap.registerPlugin(ScrollTrigger);
  if(window.Lenis){
-  smooth=new Lenis({lerp:.11,anchors:{offset:-(navHeader?.offsetHeight||78)}});
+  smooth=new Lenis({lerp:.11});
   smooth.on('scroll',()=>{ScrollTrigger.update();syncNavShadow()});
   gsap.ticker.add(time=>smooth.raf(time*1000));
  }
@@ -304,14 +328,44 @@ if(motion){
   gsap.from(node,{y:24,opacity:0,duration:.65,ease:'power3.out',scrollTrigger:{trigger:node,start:'top 97%',once:true}});
  });
  document.querySelectorAll('h2 i').forEach(node=>gsap.from(node,{color:getComputedStyle(node.parentNode).color,scrollTrigger:{trigger:node.parentNode,start:'top 90%',end:'top 55%',scrub:true}}));
- document.fonts.ready.then(()=>ScrollTrigger.refresh());
- document.addEventListener('click',ev=>{
-  const a=ev.target.closest('a');
-  if(!a||ev.defaultPrevented||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey||!a.getAttribute('href').includes('.html')||a.origin!==location.origin||a.pathname===location.pathname&&a.search===location.search)return;
+ document.fonts.ready.then(()=>{
+  ScrollTrigger.refresh();
+  if(isHome&&pendingSection){
+   requestAnimationFrame(()=>scrollToTarget(pendingSection));
+  }
+ });
+}else if(isHome&&pendingSection){
+ requestAnimationFrame(()=>scrollToTarget(pendingSection));
+}
+document.addEventListener('click',ev=>{
+ const a=ev.target.closest('a');
+ if(!a||ev.defaultPrevented||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
+ const rawHref=a.getAttribute('href')||'';
+ if(!rawHref||rawHref.startsWith('mailto:')||rawHref.startsWith('tel:')||a.origin!==location.origin)return;
+ const sameDoc=normPath(a.pathname)===normPath(location.pathname)&&a.search===location.search;
+ if(sameDoc){
+  if(a.hash||isHome){
+   ev.preventDefault();
+   scrollToTarget(a.hash&&a.hash!=='#top'?a.hash:0);
+   if(location.protocol!=='file:'&&location.hash){
+    history.replaceState(null,'',normPath(location.pathname)+location.search);
+   }
+  }
+  return;
+ }
+ const cleanTarget=normPath(a.pathname)+a.search;
+ if(location.protocol!=='file:'&&a.hash&&normPath(a.pathname).endsWith('/')){
+  try{sessionStorage.setItem('kesh_scroll_target',a.hash)}catch{}
+ }
+ const dest=location.protocol==='file:'?a.href:(normPath(a.pathname).endsWith('/')&&a.hash?cleanTarget:a.href);
+ if(motion){
   ev.preventDefault();
   const wipe=el(document.body,'div');
   wipe.style.cssText='position:fixed;inset:0;background:var(--c);z-index:20;pointer-events:none';
-  gsap.from(wipe,{yPercent:100,duration:.32,ease:'power3.inOut',onComplete(){location.assign(a.href);setTimeout(()=>wipe.remove(),500)}});
+  gsap.from(wipe,{yPercent:100,duration:.32,ease:'power3.inOut',onComplete(){location.assign(dest);setTimeout(()=>wipe.remove(),500)}});
   addEventListener('pageshow',()=>wipe.remove(),{once:true});
- });
-}
+ }else if(dest!==a.href){
+  ev.preventDefault();
+  location.assign(dest);
+ }
+});
