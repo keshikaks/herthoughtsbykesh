@@ -1,6 +1,4 @@
 Her Thoughts by Kesh
-Extract the whole ZIP and open index.html in your browser. No installation or build needed.
-To host, upload the contents of this folder together, keeping assets in place.
-Edit index.html for the profile and links, articles.js for essays, style.css for the layout and app.js for interactions.
-The original 24 essays are included locally. External links need internet access.
-Fonts are bundled with their respective licenses in assets.
+Extract the entire ZIP and open index.html. For GitHub Pages publish these files and assets/ together at the root of herthoughtsbykesh.
+Homepage picks follow featuredRank in articles.js. The archive uses six entries per page. Essay links use essay.html?slug=...
+Local dependencies include Anton, Caveat, GSAP 3.13.0 with ScrollTrigger, and Lenis 1.3.11. Reduced motion uses native scrolling. External links need internet access.
